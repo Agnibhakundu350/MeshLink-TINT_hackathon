@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from ai_engine import analyze_event, event_from_payload
 
 
-app = FastAPI(title="NEXUS Operational Intelligence API")
+app = FastAPI(title="ARES MeshLink Simulation API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,63 +22,79 @@ app.add_middleware(
 )
 
 
-class SensorPayload(BaseModel):
-    temperature: float = Field(default=25, ge=-20, le=120)
-    vibration: float = Field(default=20, ge=0, le=150)
-    sound: float = Field(default=240, ge=0, le=1400)
-    node: str = "ESP32-NODE-01"
-    event_type: str = "sensor"
+class MeshPayload(BaseModel):
+    delivery_rate: float = Field(default=98, ge=0, le=100)
+    route_stability: float = Field(default=97, ge=0, le=100)
+    relay_throughput: float = Field(default=214, ge=0, le=1000)
+    packet_loss: float = Field(default=1, ge=0, le=100)
+    network_load: float = Field(default=44, ge=0, le=100)
+    node: str = "NODE-A"
+    event_type: str = "packet"
 
 
 SIMULATIONS: Dict[str, Dict[str, Any]] = {
     "normal": {
-        "temperature": 26,
-        "vibration": 18,
-        "sound": 220,
-        "node": "ESP32-01",
-        "event_type": "normal",
+        "delivery_rate": 98,
+        "route_stability": 97,
+        "relay_throughput": 214,
+        "packet_loss": 1,
+        "network_load": 44,
+        "node": "NODE-A",
+        "event_type": "packet",
     },
-    "overheat": {
-        "temperature": 46,
-        "vibration": 38,
-        "sound": 410,
-        "node": "ESP32-01",
-        "event_type": "overheat",
+    "sos": {
+        "delivery_rate": 96,
+        "route_stability": 94,
+        "relay_throughput": 232,
+        "packet_loss": 2,
+        "network_load": 67,
+        "node": "NODE-A",
+        "event_type": "sos",
     },
-    "vibration": {
-        "temperature": 34,
-        "vibration": 86,
-        "sound": 520,
-        "node": "ESP32-01",
-        "event_type": "vibration",
+    "location": {
+        "delivery_rate": 98,
+        "route_stability": 96,
+        "relay_throughput": 218,
+        "packet_loss": 1,
+        "network_load": 52,
+        "node": "NODE-A",
+        "event_type": "location",
     },
-    "noise": {
-        "temperature": 31,
-        "vibration": 28,
-        "sound": 720,
-        "node": "ESP32-01",
-        "event_type": "noise",
+    "broadcast": {
+        "delivery_rate": 97,
+        "route_stability": 95,
+        "relay_throughput": 246,
+        "packet_loss": 2,
+        "network_load": 74,
+        "node": "NODE-A",
+        "event_type": "broadcast",
     },
-    "cyber": {
-        "temperature": 32,
-        "vibration": 24,
-        "sound": 330,
-        "node": "ESP32-01",
-        "event_type": "cyber",
+    "outage": {
+        "delivery_rate": 94,
+        "route_stability": 93,
+        "relay_throughput": 226,
+        "packet_loss": 3,
+        "network_load": 71,
+        "node": "RELAY-01",
+        "event_type": "outage",
     },
-    "cascading": {
-        "temperature": 49,
-        "vibration": 92,
-        "sound": 760,
-        "node": "ESP32-01",
-        "event_type": "cascading",
+    "node_failure": {
+        "delivery_rate": 91,
+        "route_stability": 88,
+        "relay_throughput": 188,
+        "packet_loss": 5,
+        "network_load": 76,
+        "node": "NODE-B",
+        "event_type": "node_failure",
     },
     "reset": {
-        "temperature": 26,
-        "vibration": 18,
-        "sound": 220,
-        "node": "ESP32-01",
-        "event_type": "reset",
+        "delivery_rate": 99,
+        "route_stability": 98,
+        "relay_throughput": 220,
+        "packet_loss": 0,
+        "network_load": 38,
+        "node": "AI-CORE",
+        "event_type": "packet",
     },
 }
 
@@ -131,7 +147,7 @@ def create_incident(payload: Dict[str, Any]) -> Dict[str, Any]:
     incident = {
         "id": str(uuid4()),
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "event_type": payload.get("event_type", "sensor"),
+        "event_type": payload.get("event_type", "packet"),
         **analysis,
     }
     incidents.insert(0, incident)
@@ -141,11 +157,11 @@ def create_incident(payload: Dict[str, Any]) -> Dict[str, Any]:
 
 @app.get("/")
 def read_root() -> Dict[str, str]:
-    return {"service": "NEXUS API", "mode": "simulation"}
+    return {"service": "ARES MeshLink API", "mode": "local simulation"}
 
 
-@app.post("/sensor-event")
-async def sensor_event(payload: SensorPayload) -> Dict[str, Any]:
+@app.post("/mesh-event")
+async def mesh_event(payload: MeshPayload) -> Dict[str, Any]:
     incident = create_incident(payload.model_dump())
     await manager.broadcast({"type": "incident", "payload": incident})
     return incident
@@ -153,9 +169,7 @@ async def sensor_event(payload: SensorPayload) -> Dict[str, Any]:
 
 @app.post("/simulate/{scenario}")
 async def simulate_scenario(scenario: str) -> Dict[str, Any]:
-    payload = SIMULATIONS.get(scenario)
-    if payload is None:
-        payload = SIMULATIONS["normal"]
+    payload = SIMULATIONS.get(scenario, SIMULATIONS["normal"])
     incident = create_incident(payload)
     await manager.broadcast({"type": "incident", "payload": incident})
     return incident
@@ -175,7 +189,7 @@ def get_incidents() -> List[Dict[str, Any]]:
 
 
 @app.post("/ai-analysis")
-def ai_analysis(payload: SensorPayload) -> Dict[str, Any]:
+def ai_analysis(payload: MeshPayload) -> Dict[str, Any]:
     return analyze_event(event_from_payload(payload.model_dump()))
 
 
@@ -186,7 +200,7 @@ def postmortem() -> Dict[str, Any]:
     highest_risk = max((incident["risk"] for incident in incidents), default=0)
 
     return {
-        "title": "NEXUS Simulation Postmortem",
+        "title": "ARES MeshLink Simulation Postmortem",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "total_incidents": len(incidents),
         "critical_count": critical_count,
