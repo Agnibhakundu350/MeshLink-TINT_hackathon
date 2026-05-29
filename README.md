@@ -1,8 +1,12 @@
-# NEXUS War Room
+# ARES MeshLink
 
-Simulation-first operational intelligence dashboard.
+Software-only decentralized offline emergency communication simulator.
+
+ARES MeshLink demonstrates virtual rescue nodes exchanging encrypted packets through a peer-to-peer mesh with multi-hop relay, self-healing reroute, internet outage mode, location sharing, and emergency broadcast delivery.
 
 ## Backend
+
+The frontend runs fully locally without a backend. The optional FastAPI service can be used for local mesh event experiments.
 
 ```powershell
 cd backend
@@ -22,7 +26,7 @@ API runs at `http://127.0.0.1:8000`.
 
 Routes:
 
-- `POST /sensor-event`
+- `POST /mesh-event`
 - `GET /incidents`
 - `POST /ai-analysis`
 - `GET /postmortem`
@@ -46,13 +50,8 @@ Dashboard runs at `http://127.0.0.1:5173`.
 
 ## Demo Path
 
-1. Start the FastAPI backend.
-2. Start the React frontend.
-3. Use the simulated hardware buttons:
-   - Trigger Overheating
-   - Trigger Vibration Failure
-   - Trigger Cyber Attack
-   - Trigger Cascading Failure
-   - Reset System
+1. Start the React frontend.
+2. Click `Run Full Mesh Demo`.
+3. Watch ARES create an SOS packet, route it through multiple virtual nodes, disable `NODE-B`, recalculate the route, continue while internet is unavailable, share live coordinates, and broadcast to active nodes.
 
-ESP32 can be connected later by posting sensor payloads to `/sensor-event`.
+The app uses simulated data only and has no external API dependency.

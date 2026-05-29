@@ -4,6 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ARES Command Center</title>
+    <!-- Tailwind CSS CDN Fallback for reliable rendering across network devices -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              nexus: {
+                ink: "#070a12",
+                panel: "#101623",
+                panel2: "#151d2b",
+                line: "#263245",
+                cyan: "#22d3ee",
+                green: "#34d399",
+                amber: "#f59e0b",
+                red: "#f43f5e"
+              }
+            }
+          }
+        }
+      }
+    </script>
   </head>
   <body>
     <div

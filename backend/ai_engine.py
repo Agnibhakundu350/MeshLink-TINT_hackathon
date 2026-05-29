@@ -4,92 +4,76 @@ from dataclasses import dataclass
 from typing import Any, Dict, List
 
 
-TEMP_WARNING = 35
-TEMP_CRITICAL = 42
-VIBRATION_HIGH = 70
-SOUND_HIGH = 600
-
-
 @dataclass(frozen=True)
-class SensorEvent:
-    temperature: float
-    vibration: float
-    sound: float
+class MeshEvent:
+    delivery_rate: float
+    route_stability: float
+    relay_throughput: float
+    packet_loss: float
+    network_load: float
     node: str
-    event_type: str = "sensor"
+    event_type: str = "packet"
 
 
 def clamp(value: float, low: int = 0, high: int = 100) -> int:
     return max(low, min(high, round(value)))
 
 
-def analyze_event(event: SensorEvent) -> Dict[str, Any]:
-    temp_high = event.temperature > TEMP_CRITICAL
-    temp_warning = TEMP_WARNING <= event.temperature <= TEMP_CRITICAL
-    vibration_high = event.vibration >= VIBRATION_HIGH
-    sound_high = event.sound >= SOUND_HIGH
-
+def analyze_event(event: MeshEvent) -> Dict[str, Any]:
     severity = "NORMAL"
-    incident = "Nominal operating state"
-    recommendation = "Continue monitoring node telemetry"
-    tags: List[str] = []
-    risk = 18
+    incident = "Mesh communication stable"
+    recommendation = "Keep decentralized mesh route active and mirror priority packets"
+    tags: List[str] = ["mesh"]
 
-    if temp_warning:
-        severity = "WARNING"
-        incident = "Thermal drift detected"
-        recommendation = "Increase cooling and inspect local airflow"
-        tags.append("temperature")
-        risk = 46
-
-    if temp_high:
-        severity = "CRITICAL"
-        incident = "Thermal anomaly"
-        recommendation = "Isolate node and activate emergency cooling"
-        tags.append("temperature")
-        risk = 76
-
-    if vibration_high:
-        severity = "WARNING" if severity == "NORMAL" else severity
-        incident = "Infrastructure instability"
-        recommendation = "Inspect mounts, load paths, and vibration damping"
-        tags.append("vibration")
-        risk = max(risk, 63)
-
-    if sound_high:
-        severity = "WARNING" if severity == "NORMAL" else severity
-        incident = "Noise anomaly"
-        recommendation = "Check acoustic signature for bearing or enclosure failure"
-        tags.append("sound")
-        risk = max(risk, 58)
-
-    if temp_high and vibration_high:
-        severity = "CRITICAL"
-        incident = "Thermal + vibration anomaly"
-        recommendation = "Isolate node and activate emergency shutdown"
-        tags.append("cascading-risk")
-        risk = 82
-
-    if event.event_type == "cyber":
-        severity = "CRITICAL"
-        incident = "Cyber intrusion pattern detected"
-        recommendation = "Quarantine affected node and rotate access credentials"
-        tags.append("cyber")
-        risk = max(risk, 88)
-
-    if event.event_type == "cascading":
-        severity = "CRITICAL"
-        incident = "Cascading failure risk"
-        recommendation = "Shift load to backup systems and initiate recovery protocol"
-        tags.append("cascade")
-        risk = max(risk, 94)
-
-    sensor_pressure = (
-        (event.temperature / 55 * 36)
-        + (event.vibration / 100 * 34)
-        + (event.sound / 900 * 30)
+    risk = (
+        (100 - event.delivery_rate) * 0.38
+        + (100 - event.route_stability) * 0.32
+        + event.packet_loss * 2.1
+        + event.network_load * 0.28
     )
-    risk = max(risk, clamp(sensor_pressure))
+
+    if event.event_type == "sos":
+        severity = "CRITICAL"
+        incident = "SOS Mesh Packet Received"
+        recommendation = "Prioritize SOS packet relay and notify rescue dashboard"
+        tags.append("sos")
+        risk = max(risk, 92)
+    elif event.event_type == "broadcast":
+        severity = "WARNING"
+        incident = "Emergency Broadcast Initiated"
+        recommendation = "Mirror emergency broadcast across all verified active nodes"
+        tags.append("broadcast")
+        risk = max(risk, 64)
+    elif event.event_type == "location":
+        severity = "WARNING"
+        incident = "Location Packet Shared"
+        recommendation = "Confirm location packet delivery to RESCUE-HQ"
+        tags.append("location")
+        risk = max(risk, 58)
+    elif event.event_type == "outage":
+        severity = "CRITICAL"
+        incident = "Internet Outage Detected"
+        recommendation = "Switch to offline peer-to-peer relay mode"
+        tags.append("offline")
+        risk = max(risk, 79)
+    elif event.event_type == "node_failure":
+        severity = "WARNING"
+        incident = "Node Failure Detected"
+        recommendation = "Recalculate route through verified alternate peers"
+        tags.append("self-healing")
+        risk = max(risk, 74)
+    elif event.packet_loss >= 8:
+        severity = "WARNING"
+        incident = "Packet Loss Detected"
+        recommendation = "Increase relay redundancy and recalculate route"
+        tags.append("packet-loss")
+        risk = max(risk, 66)
+    elif event.network_load >= 82:
+        severity = "WARNING"
+        incident = "Relay Congestion Detected"
+        recommendation = "Spread packet relay across available verified nodes"
+        tags.append("relay-congestion")
+        risk = max(risk, 62)
 
     return {
         "severity": severity,
@@ -99,18 +83,22 @@ def analyze_event(event: SensorEvent) -> Dict[str, Any]:
         "tags": sorted(set(tags)),
         "node": event.node,
         "input": {
-            "temperature": event.temperature,
-            "vibration": event.vibration,
-            "sound": event.sound,
+            "delivery_rate": event.delivery_rate,
+            "route_stability": event.route_stability,
+            "relay_throughput": event.relay_throughput,
+            "packet_loss": event.packet_loss,
+            "network_load": event.network_load,
         },
     }
 
 
-def event_from_payload(payload: Dict[str, Any]) -> SensorEvent:
-    return SensorEvent(
-        temperature=float(payload.get("temperature", 25)),
-        vibration=float(payload.get("vibration", 20)),
-        sound=float(payload.get("sound", 240)),
-        node=str(payload.get("node", "ESP32-NODE-01")),
-        event_type=str(payload.get("event_type", "sensor")),
+def event_from_payload(payload: Dict[str, Any]) -> MeshEvent:
+    return MeshEvent(
+        delivery_rate=float(payload.get("delivery_rate", 98)),
+        route_stability=float(payload.get("route_stability", 97)),
+        relay_throughput=float(payload.get("relay_throughput", 214)),
+        packet_loss=float(payload.get("packet_loss", 1)),
+        network_load=float(payload.get("network_load", 44)),
+        node=str(payload.get("node", "NODE-A")),
+        event_type=str(payload.get("event_type", "packet")),
     )

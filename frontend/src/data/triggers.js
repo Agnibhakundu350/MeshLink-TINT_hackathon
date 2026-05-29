@@ -4,24 +4,24 @@ export const triggers = [
     scenario: "normal"
   },
   {
-    label: "Overheat",
-    scenario: "overheat"
+    label: "SOS Packet",
+    scenario: "sos"
   },
   {
-    label: "Vibration",
-    scenario: "vibration"
+    label: "Location Packet",
+    scenario: "location"
   },
   {
-    label: "Noise Anomaly",
-    scenario: "noise"
+    label: "Broadcast",
+    scenario: "broadcast"
   },
   {
-    label: "Cyber Attack",
-    scenario: "cyber"
+    label: "Internet Outage",
+    scenario: "outage"
   },
   {
-    label: "Cascading Failure",
-    scenario: "cascading"
+    label: "Node Failure",
+    scenario: "node_failure"
   },
   {
     label: "Reset System",

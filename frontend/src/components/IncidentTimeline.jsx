@@ -6,7 +6,7 @@ export default function IncidentTimeline({ incidents }) {
       <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-300">Incident Timeline</h2>
       <div className="mt-4 max-h-80 space-y-3 overflow-y-auto pr-2">
         {incidents.length === 0 ? (
-          <div className="text-sm text-slate-500">Awaiting sensor events</div>
+          <div className="text-sm text-slate-500">Awaiting mesh packet events</div>
         ) : (
           incidents.map((incident) => (
             <div key={incident.id} className="rounded-md border border-slate-800 bg-nexus-panel2 p-3">

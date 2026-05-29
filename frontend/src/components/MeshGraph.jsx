@@ -2,19 +2,22 @@ import React, { useEffect, useRef } from "react";
 import cytoscape from "cytoscape";
 
 const elements = [
-  { data: { id: "AI", label: "AI CORE", type: "core" }, position: { x: 320, y: 170 } },
-  { data: { id: "A", label: "ESP32-A", type: "node" }, position: { x: 110, y: 90 } },
-  { data: { id: "B", label: "ESP32-B", type: "node" }, position: { x: 210, y: 260 } },
-  { data: { id: "C", label: "ESP32-C", type: "node" }, position: { x: 430, y: 78 } },
-  { data: { id: "D", label: "RELAY-01", type: "relay" }, position: { x: 525, y: 260 } },
-  { data: { id: "F", label: "NODE-F", type: "node" }, position: { x: 650, y: 145 } },
+  { data: { id: "HQ", label: "RESCUE-HQ", type: "core" }, position: { x: 620, y: 180 } },
+  { data: { id: "A", label: "NODE-A", type: "node" }, position: { x: 90, y: 90 } },
+  { data: { id: "B", label: "NODE-B", type: "node" }, position: { x: 215, y: 250 } },
+  { data: { id: "C", label: "NODE-C", type: "node" }, position: { x: 245, y: 60 } },
+  { data: { id: "D", label: "NODE-D", type: "relay" }, position: { x: 430, y: 180 } },
+  { data: { id: "E", label: "NODE-E", type: "node" }, position: { x: 92, y: 285 } },
+  { data: { id: "F", label: "NODE-F", type: "node" }, position: { x: 440, y: 45 } },
   { data: { id: "A-B", source: "A", target: "B" } },
-  { data: { id: "A-AI", source: "A", target: "AI" } },
-  { data: { id: "B-AI", source: "B", target: "AI" } },
-  { data: { id: "AI-C", source: "AI", target: "C" } },
-  { data: { id: "AI-D", source: "AI", target: "D" } },
+  { data: { id: "A-C", source: "A", target: "C" } },
+  { data: { id: "A-E", source: "A", target: "E" } },
+  { data: { id: "B-D", source: "B", target: "D" } },
+  { data: { id: "C-D", source: "C", target: "D" } },
   { data: { id: "C-F", source: "C", target: "F" } },
-  { data: { id: "D-F", source: "D", target: "F" } }
+  { data: { id: "D-E", source: "D", target: "E" } },
+  { data: { id: "D-F", source: "D", target: "F" } },
+  { data: { id: "D-HQ", source: "D", target: "HQ" } }
 ];
 
 const nodeMap = {
@@ -22,13 +25,26 @@ const nodeMap = {
   "NODE-B": "B",
   "NODE-C": "C",
   "NODE-D": "D",
-  "NODE-E": "D",
+  "NODE-E": "E",
   "NODE-F": "F",
   "RELAY-01": "D",
-  "AI-CORE": "AI"
+  "AI-CORE": "HQ",
+  "RESCUE-HQ": "HQ"
 };
 
-export default function MeshGraph({ intel }) {
+function edgeIdFor(source, target) {
+  const mappedSource = nodeMap[source] || source;
+  const mappedTarget = nodeMap[target] || target;
+  return `${mappedSource}-${mappedTarget}`;
+}
+
+function edgeSelectorFor(source, target) {
+  const forward = edgeIdFor(source, target);
+  const reverse = edgeIdFor(target, source);
+  return `#${forward}, #${reverse}`;
+}
+
+export default function MeshGraph({ intel, failedNodes = [], activeRoute = [], activeHopIndex = -1, broadcastRecipients = [] }) {
   const container = useRef(null);
   const cyRef = useRef(null);
 
@@ -137,6 +153,37 @@ export default function MeshGraph({ intel }) {
             "shadow-color": "#fb7185",
             "shadow-opacity": 0.9
           }
+        },
+        {
+          selector: ".offline",
+          style: {
+            "background-color": "#334155",
+            "border-color": "#fb7185",
+            color: "#94a3b8",
+            opacity: 0.52,
+            "shadow-blur": 8,
+            "shadow-color": "#fb7185"
+          }
+        },
+        {
+          selector: ".route-hop",
+          style: {
+            "background-color": "#facc15",
+            "border-color": "#fef08a",
+            "shadow-color": "#facc15",
+            "shadow-opacity": 0.95,
+            width: 58,
+            height: 58
+          }
+        },
+        {
+          selector: ".broadcast",
+          style: {
+            "background-color": "#38bdf8",
+            "border-color": "#bae6fd",
+            "shadow-color": "#38bdf8",
+            "shadow-opacity": 0.85
+          }
         }
       ]
     });
@@ -152,7 +199,7 @@ export default function MeshGraph({ intel }) {
       edges.removeClass("packet");
       edges.eq(edgeIndex).addClass("packet");
 
-      cy.$("#AI").animate({ style: { width: 66, height: 66 } }, { duration: 360 }).animate({ style: { width: 58, height: 58 } }, { duration: 360 });
+      cy.$("#HQ").animate({ style: { width: 66, height: 66 } }, { duration: 360 }).animate({ style: { width: 58, height: 58 } }, { duration: 360 });
       nodes.filter(".active-node, .critical").animate({ style: { width: 58, height: 58 } }, { duration: 320 }).animate({ style: { width: 48, height: 48 } }, { duration: 320 });
     }, 520);
 
@@ -166,27 +213,48 @@ export default function MeshGraph({ intel }) {
     const cy = cyRef.current;
     if (!cy) return;
 
-    cy.elements().removeClass("hot critical reroute broken active-node");
+    cy.elements().removeClass("hot critical reroute broken active-node offline route-hop broadcast");
     cy.edges().forEach((edge, index) => {
       window.setTimeout(() => edge.addClass("hot"), index * 90);
     });
 
+    failedNodes.forEach((node) => {
+      const graphNode = nodeMap[node];
+      if (!graphNode) return;
+      cy.$(`#${graphNode}`).addClass("offline");
+      cy.$(`edge[source="${graphNode}"], edge[target="${graphNode}"]`).addClass("broken");
+    });
+
+    broadcastRecipients.forEach((node) => {
+      const graphNode = nodeMap[node];
+      if (graphNode) cy.$(`#${graphNode}`).addClass("broadcast");
+    });
+
+    activeRoute.forEach((node, index) => {
+      const graphNode = nodeMap[node];
+      if (!graphNode) return;
+      cy.$(`#${graphNode}`).addClass(index === activeHopIndex ? "route-hop" : "active-node");
+      if (index > 0) {
+        cy.$(edgeSelectorFor(activeRoute[index - 1], node)).addClass(index <= activeHopIndex ? "packet" : "reroute");
+      }
+    });
+
     const activeNode = nodeMap[intel.node];
-    if (activeNode && activeNode !== "AI") {
+    if (activeNode && activeNode !== "HQ") {
       cy.$(`#${activeNode}`).addClass(`active-node ${intel.severity === "CRITICAL" ? "critical" : "hot"}`);
     }
 
     if (intel.node === "NODE-F" || intel.emergency.includes("NODE")) {
       cy.$("#F").addClass("critical");
       cy.$("#C-F, #D-F").addClass("broken");
-      cy.$("#B-AI, #AI-D").addClass("reroute");
+      cy.$("#B-D, #D-HQ").addClass("reroute");
     }
 
     if (intel.severity === "CRITICAL") {
-      cy.$("#AI").addClass("hot");
-      cy.$("#B-AI, #AI-D").addClass("hot");
+      cy.$("#HQ").addClass("hot");
+      cy.$("#B-D, #D-HQ").addClass("hot");
     }
-  }, [intel]);
+  }, [intel, failedNodes, activeRoute, activeHopIndex, broadcastRecipients]);
 
   return (
     <section className={`ares-card ${intel.severity === "CRITICAL" ? "ares-critical-panel" : ""}`}>

@@ -1,13 +1,13 @@
 import React from "react";
-import { Activity, Flame, RotateCcw, ShieldAlert, Volume2, Zap } from "lucide-react";
+import { MapPin, Radio, RotateCcw, Router, Send, WifiOff, Zap } from "lucide-react";
 import { triggers } from "../data/triggers";
 
 function iconFor(scenario) {
-  if (scenario === "overheat") return Flame;
-  if (scenario === "vibration") return Activity;
-  if (scenario === "noise") return Volume2;
-  if (scenario === "cyber") return ShieldAlert;
-  if (scenario === "cascading") return Zap;
+  if (scenario === "sos") return Send;
+  if (scenario === "location") return MapPin;
+  if (scenario === "broadcast") return Radio;
+  if (scenario === "outage") return WifiOff;
+  if (scenario === "node_failure") return Router;
   return RotateCcw;
 }
 
