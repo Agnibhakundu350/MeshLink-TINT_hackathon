@@ -1,24 +1,24 @@
 import React from "react";
 
 function linesFor(incident) {
-  if (!incident) return ["Node stable", "Awaiting sensor telemetry", "AI engine standing by"];
+  if (!incident) return ["Node stable", "Awaiting mesh packets", "AI engine standing by"];
   if (incident.severity === "CRITICAL") {
     return [
-      `${incident.node} telemetry spike detected`,
+      `${incident.node} packet priority spike detected`,
       `${incident.incident} classified CRITICAL`,
       `Risk escalated to ${incident.risk}%`,
-      "Emergency shutdown recommended"
+      "Emergency route priority recommended"
     ];
   }
   if (incident.severity === "WARNING") {
     return [
-      `${incident.node} anomaly detected`,
+      `${incident.node} route event detected`,
       `${incident.incident} classified WARNING`,
       `Risk calculated at ${incident.risk}%`,
-      "Operator inspection recommended"
+      "Route verification recommended"
     ];
   }
-  return ["Node stable", "Telemetry within operating band", "AI classified NORMAL", "Continue monitoring"];
+  return ["Node stable", "Network telemetry nominal", "AI classified NORMAL", "Continue monitoring"];
 }
 
 export default function Timeline({ latest, incidents, connected }) {

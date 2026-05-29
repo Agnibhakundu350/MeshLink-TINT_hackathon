@@ -24,10 +24,9 @@ function statusFor(nodeId, latest, connected) {
   if (!connected) return nodeId === "edge" ? "critical" : "warning";
   if (latest.severity === "NORMAL") return "normal";
   if (latest.severity === "CRITICAL") {
-    if (latest.tags?.includes("cyber") && ["ai", "node-b"].includes(nodeId)) return "critical";
-    if (latest.tags?.includes("temperature") && ["node-a", "node-b"].includes(nodeId)) return "critical";
-    if (latest.tags?.includes("vibration") && ["node-b", "node-c"].includes(nodeId)) return "critical";
-    if (latest.tags?.includes("cascade") && ["node-b", "db", "ai"].includes(nodeId)) return "critical";
+    if (latest.tags?.includes("offline") && ["edge", "node-b"].includes(nodeId)) return "critical";
+    if (latest.tags?.includes("self-healing") && ["node-b", "node-c"].includes(nodeId)) return "critical";
+    if (latest.tags?.includes("broadcast") && ["node-b", "db", "ai"].includes(nodeId)) return "critical";
     if (["node-b", "db"].includes(nodeId)) return "critical";
     if (["node-a", "node-c"].includes(nodeId)) return "warning";
   }
@@ -42,7 +41,7 @@ export default function InfrastructureMap({ latest, connected = true }) {
   return (
     <section className={`rounded-md border bg-[#101722] p-4 ${critical ? "critical-panel border-rose-400/40" : active ? "border-amber-400/35" : "border-slate-800"}`}>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-black uppercase tracking-[0.18em] text-white">Incident Propagation Map</h2>
+        <h2 className="text-sm font-black uppercase tracking-[0.18em] text-white">Mesh Route Propagation Map</h2>
         <span className={`rounded-sm border px-2 py-1 text-xs font-black ${critical ? "border-rose-400/40 bg-rose-500/10 text-rose-200" : active ? "border-amber-400/40 bg-amber-500/10 text-amber-200" : "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"}`}>
           {!connected ? "OFFLINE" : critical ? "CASCADE" : active ? "DEGRADED" : "STABLE"}
         </span>

@@ -141,7 +141,7 @@ button {
   }
 }
 
-.network-collapse-button {
+.internet-outage-button {
   width: fit-content;
   max-width: 100%;
   align-self: flex-start;
@@ -159,10 +159,66 @@ button {
   white-space: nowrap;
 }
 
-.network-collapse-button:hover {
+.internet-outage-button:hover {
   border-color: rgba(251, 113, 133, 0.68);
   background: rgba(244, 63, 94, 0.16);
   box-shadow: 0 0 24px rgba(244, 63, 94, 0.22);
+}
+
+.mesh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mesh-field span,
+.mesh-mini-label {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.mesh-field select,
+.mesh-field textarea {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid rgba(51, 65, 85, 0.95);
+  background: rgba(2, 6, 23, 0.86);
+  padding: 11px 12px;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 800;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.mesh-field textarea {
+  min-height: 112px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.mesh-field select:focus,
+.mesh-field textarea:focus {
+  border-color: rgba(34, 211, 238, 0.72);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.11);
+}
+
+.mesh-security-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  background: rgba(16, 185, 129, 0.09);
+  padding: 6px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #bbf7d0;
 }
 
 .live-dot {

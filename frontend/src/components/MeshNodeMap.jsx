@@ -24,7 +24,7 @@ function colorFor(status) {
   return "#34d399";
 }
 
-export default function DisasterMap({ intel, internetOffline }) {
+export default function MeshNodeMap({ intel, internetOffline }) {
   const criticalNode = rescueNodes.find((node) => node.id === intel.node) || rescueNodes[1];
   const route = intel.node === "NODE-F" ? [[10, 12], [22, 32], [54, 43], [72, 86]] : [[10, 12], criticalNode.pos, [72, 86]];
   const dangerRadius = intel.severity === "CRITICAL" ? 18 : intel.severity === "WARNING" ? 12 : 8;
@@ -32,8 +32,8 @@ export default function DisasterMap({ intel, internetOffline }) {
   return (
     <section className={`ares-card ${intel.severity === "CRITICAL" ? "ares-critical-panel" : ""}`}>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="ares-section-title">Live Disaster Map</h2>
-        <span className="ares-live-pill">{internetOffline ? "OFFLINE MAP ACTIVE" : "CLOUD MAP READY"}</span>
+        <h2 className="ares-section-title">Live Mesh Node Map</h2>
+        <span className="ares-live-pill">OFFLINE MAP ACTIVE</span>
       </div>
 
       <div className="overflow-hidden rounded-md border border-cyan-400/20">
